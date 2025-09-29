@@ -1,0 +1,42 @@
+version: '3.9'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_practice
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword   # root user password
+      MYSQL_DATABASE: practice_db         # default DB created
+      MYSQL_USER: practice_user           # new user
+      MYSQL_PASSWORD: practice_pass       # password for new user
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.0
+    container_name: es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.14.0
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://es:9200
+    depends_on:
+      - elasticsearch
+
+volumes:
+  mysql_data:
+  es_data:
